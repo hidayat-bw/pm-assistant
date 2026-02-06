@@ -1,0 +1,121 @@
+// PM Assistant Database Schema
+// Supabase PostgreSQL with Row Level Security
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User profiles - extends Supabase auth.users
+model Profile {
+  id        String   @id @db.Uuid // matches auth.users.id
+  email     String   @unique
+  name      String?
+  avatarUrl String?  @map("avatar_url")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  apiKeys  ApiKey[]
+  sessions Session[]
+  brds     Brd[]
+  prds     Prd[]
+
+  @@map("profiles")
+}
+
+// Encrypted API keys per user
+model ApiKey {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id") @db.Uuid
+  provider  String   // 'claude', 'whisper_groq', 'whisper_openai', 'github'
+  key       String   // AES-256-GCM encrypted
+  iv        String   // Initialization vector for decryption
+  model     String?  // Optional: e.g., 'claude-sonnet-4-20250514' for Claude
+  org       String?  // Optional: GitHub organization
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  profile Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, provider])
+  @@map("api_keys")
+}
+
+// Recording sessions with transcripts
+model Session {
+  id            String    @id @default(cuid())
+  userId        String    @map("user_id") @db.Uuid
+  clientName    String    @map("client_name")
+  projectName   String?   @map("project_name")
+  transcript    String?   @db.Text
+  audioUrl      String?   @map("audio_url") // Optional: stored audio URL
+  startTime     DateTime? @map("start_time")
+  endTime       DateTime? @map("end_time")
+  wordCount     Int       @default(0) @map("word_count")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  profile Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  brds    Brd[]
+
+  @@map("sessions")
+}
+
+// Business Requirement Documents
+model Brd {
+  id           String    @id @default(cuid())
+  userId       String    @map("user_id") @db.Uuid
+  sessionId    String?   @map("session_id")
+  title        String
+  content      String    @db.Text
+  status       String    @default("draft") // draft, in_review, approved
+  clientName   String?   @map("client_name")
+  selectedRepos String[] @map("selected_repos") // repos checked during generation
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  profile Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session Session? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  prds    Prd[]
+
+  @@map("brds")
+}
+
+// Product Requirement Documents
+model Prd {
+  id             String   @id @default(cuid())
+  userId         String   @map("user_id") @db.Uuid
+  brdId          String?  @map("brd_id")
+  title          String
+  content        String   @db.Text
+  status         String   @default("draft") // draft, in_review, approved, in_development, complete
+  analyzedRepos  String[] @map("analyzed_repos") // repos that were analyzed for code context
+  codeContextUsed Boolean @default(false) @map("code_context_used")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  profile Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  brd     Brd?    @relation(fields: [brdId], references: [id], onDelete: SetNull)
+
+  @@map("prds")
+}
+
+// Optional: Cached repo analysis for faster PRD generation
+model RepoCache {
+  id         String   @id @default(cuid())
+  repoFullName String @unique @map("repo_full_name") // e.g., "org/repo-name"
+  treeHash   String   @map("tree_hash") // hash of the repo tree to detect changes
+  fileIndex  Json     @map("file_index") // indexed file list with metadata
+  cachedAt   DateTime @default(now()) @map("cached_at")
+
+  @@map("repo_cache")
+}

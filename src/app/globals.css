@@ -1,0 +1,199 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-sidebar: #0f172a;
+  --bg-sidebar-hover: #1e293b;
+  --bg-input: #f1f5f9;
+  --text: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --text-sidebar: #e2e8f0;
+  --text-sidebar-muted: #64748b;
+  --border: #e2e8f0;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-light: #dbeafe;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --success: #059669;
+  --success-light: #d1fae5;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+@layer base {
+  * {
+    @apply box-border;
+  }
+
+  body {
+    @apply bg-bg text-text min-h-screen;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+}
+
+@layer components {
+  /* Card component */
+  .card {
+    @apply bg-bg-card rounded-[var(--radius)] border border-border shadow-sm overflow-hidden;
+  }
+
+  .card-header {
+    @apply px-6 py-5 border-b border-border flex items-center justify-between;
+  }
+
+  .card-title {
+    @apply text-base font-semibold flex items-center gap-2;
+  }
+
+  .card-body {
+    @apply p-6;
+  }
+
+  /* Button variants */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 border-0 rounded-[var(--radius-sm)] text-sm font-medium cursor-pointer transition-all duration-150 no-underline disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-primary {
+    @apply bg-primary text-white hover:bg-primary-hover;
+  }
+
+  .btn-secondary {
+    @apply bg-bg-card text-text border border-border hover:bg-bg-input;
+  }
+
+  .btn-danger {
+    @apply bg-danger text-white hover:bg-red-700;
+  }
+
+  .btn-success {
+    @apply bg-success text-white hover:bg-emerald-700;
+  }
+
+  .btn-ghost {
+    @apply bg-transparent text-text-secondary hover:bg-bg-input;
+  }
+
+  .btn-lg {
+    @apply px-6 py-3.5 text-base;
+  }
+
+  /* Form elements */
+  .form-group {
+    @apply mb-5;
+  }
+
+  .form-group:last-child {
+    @apply mb-0;
+  }
+
+  .form-label {
+    @apply block text-sm font-medium text-text-secondary mb-2;
+  }
+
+  .form-hint {
+    @apply font-normal text-text-muted;
+  }
+
+  .form-input {
+    @apply w-full px-3.5 py-2.5 border border-border rounded-[var(--radius-sm)] bg-bg-card text-text text-sm font-sans transition-all duration-150;
+  }
+
+  .form-input:focus {
+    @apply outline-none border-primary ring-4 ring-primary-light;
+  }
+
+  .form-input::placeholder {
+    @apply text-text-muted;
+  }
+
+  .input-hint {
+    @apply text-xs text-text-muted mt-1.5;
+  }
+
+  /* Alert variants */
+  .alert {
+    @apply flex items-start gap-3 p-4 rounded-[var(--radius-sm)] text-sm;
+  }
+
+  .alert-info {
+    @apply bg-primary-light text-primary-hover;
+  }
+
+  .alert-error {
+    @apply bg-danger-light text-danger;
+  }
+
+  .alert-success {
+    @apply bg-success-light text-success;
+  }
+
+  .alert-warning {
+    @apply bg-warning-light text-warning;
+  }
+
+  /* Badge variants */
+  .badge {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium;
+  }
+
+  .badge-success {
+    @apply bg-success-light text-success;
+  }
+
+  .badge-warning {
+    @apply bg-warning-light text-warning;
+  }
+
+  .badge-error {
+    @apply bg-danger-light text-danger;
+  }
+
+  /* Spinner */
+  .spinner {
+    @apply w-10 h-10 border-[3px] border-border border-t-primary rounded-full animate-spin;
+  }
+
+  /* Textarea mono */
+  .textarea-mono {
+    @apply font-mono text-[0.8125rem] min-h-[300px] resize-y leading-relaxed;
+  }
+}
+
+/* Recording animations */
+@keyframes pulse-recording {
+  0%, 100% { box-shadow: 0 8px 32px rgba(220, 38, 38, 0.35); }
+  50% { box-shadow: 0 8px 48px rgba(220, 38, 38, 0.5); }
+}
+
+@keyframes wave {
+  0%, 100% { transform: scaleY(0.5); }
+  50% { transform: scaleY(1); }
+}
+
+.animate-pulse-recording {
+  animation: pulse-recording 2s ease-in-out infinite;
+}
+
+.waveform-bar {
+  animation: wave 1s ease-in-out infinite;
+}
+
+.waveform-bar:nth-child(1) { animation-delay: 0s; }
+.waveform-bar:nth-child(2) { animation-delay: 0.1s; }
+.waveform-bar:nth-child(3) { animation-delay: 0.2s; }
+.waveform-bar:nth-child(4) { animation-delay: 0.3s; }
+.waveform-bar:nth-child(5) { animation-delay: 0.4s; }
+.waveform-bar:nth-child(6) { animation-delay: 0.5s; }
+.waveform-bar:nth-child(7) { animation-delay: 0.6s; }
