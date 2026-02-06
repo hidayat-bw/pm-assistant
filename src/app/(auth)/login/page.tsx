@@ -13,9 +13,9 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const supabase = createClient();
 
   const handleEmailLogin = async (e: React.FormEvent) => {
+    const supabase = createClient();
     e.preventDefault();
     setLoading(true);
     setError("");
@@ -35,6 +35,7 @@ export default function LoginPage() {
   };
 
   const handleGitHubLogin = async () => {
+    const supabase = createClient();
     setLoading(true);
     setError("");
 

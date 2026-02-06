@@ -13,9 +13,9 @@ export default function SignupPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
-  const supabase = createClient();
 
   const handleEmailSignup = async (e: React.FormEvent) => {
+    const supabase = createClient();
     e.preventDefault();
     setLoading(true);
     setError("");
@@ -41,6 +41,7 @@ export default function SignupPage() {
   };
 
   const handleGitHubSignup = async () => {
+    const supabase = createClient();
     setLoading(true);
     setError("");
 
