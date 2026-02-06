@@ -136,7 +136,8 @@ function GeneratePrdPageContent() {
         const data = await res.json();
         setSuggestedRepos(data.suggested || []);
         // Merge AI suggestions with any pre-selected repos from BRD
-        const merged = [...new Set([...(brd.selectedRepos || []), ...(data.suggested || [])])];
+        const combined = [...(brd.selectedRepos || []), ...(data.suggested || [])];
+        const merged = combined.filter((repo, index) => combined.indexOf(repo) === index);
         setSelectedRepos(merged);
       }
     } catch {
