@@ -58,9 +58,9 @@ interface SidebarProps {
 export function Sidebar({ user, apiStatus = "not_configured" }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const supabase = createClient();
 
   const handleSignOut = async () => {
+    const supabase = createClient();
     await supabase.auth.signOut();
     router.push("/login");
   };
